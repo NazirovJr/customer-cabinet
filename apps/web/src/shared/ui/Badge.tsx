@@ -14,15 +14,17 @@ const tones: Record<Tone, string> = {
 type BadgeProps = {
   tone?: Tone;
   icon?: LucideIcon;
+  size?: 'sm' | 'md';
   children: ReactNode;
   className?: string;
 };
 
-export function Badge({ tone = 'neutral', icon: Icon, children, className }: BadgeProps) {
+export function Badge({ tone = 'neutral', icon: Icon, size = 'sm', children, className }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-caption font-medium',
+        'inline-flex items-center gap-1.5 rounded-full border font-medium',
+        size === 'sm' ? 'px-2.5 py-0.5 text-caption' : 'px-3 py-1 text-body',
         tones[tone],
         className,
       )}

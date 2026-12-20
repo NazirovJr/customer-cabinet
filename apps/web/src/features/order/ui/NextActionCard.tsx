@@ -5,9 +5,9 @@ import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 
-type Props = { order: Order; action?: ReactNode };
+type Props = { order: Order; action?: ReactNode; className?: string };
 
-export function NextActionCard({ order, action }: Props) {
+export function NextActionCard({ order, action, className }: Props) {
   const next = deriveNextAction(order);
   const needsAction = next.kind !== 'none';
   const Icon = needsAction ? AlertTriangle : Info;
@@ -16,10 +16,11 @@ export function NextActionCard({ order, action }: Props) {
 
   return (
     <Card
+      as="section"
       aria-labelledby="next-action-title"
-      role="region"
       className={cn(
         'space-y-4',
+        className,
         needsAction ? 'border-attention-line border-l-4 bg-attention-soft text-attention-ink' : 'text-ink',
       )}
     >
@@ -41,17 +42,23 @@ export function NextActionCard({ order, action }: Props) {
       </p>
       {next.kind === 'answer_manager' && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button href={`mailto:${manager.email}?subject=${subject}`} className="w-full sm:w-auto">
+          <Button href={`mailto:${manager.email}?subject=${subject}`} className="w-full shrink-0 whitespace-nowrap sm:w-auto">
             <Mail aria-hidden="true" className="size-5" />
             Написать менеджеру
           </Button>
-          <p className="flex flex-wrap items-center gap-x-3 text-body">
-            <span className="font-medium">{manager.name}</span>
-            <span className="inline-flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-x-4 text-body">
+            <div>
+              <p className="font-medium">{manager.name}</p>
+              <p className="[overflow-wrap:anywhere]">{manager.email}</p>
+            </div>
+            <a
+              href={`tel:${manager.phone.replace(/[^\d+]/g, '')}`}
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium underline"
+            >
               <Phone aria-hidden="true" className="size-4" />
               {manager.phone}
-            </span>
-          </p>
+            </a>
+          </div>
         </div>
       )}
       {next.kind === 'pay_invoice' && action}

@@ -73,18 +73,13 @@ export function OrderPage() {
       )}
       <OrderHeader order={order} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="contents lg:block lg:space-y-6">
-          <NextActionCard order={order} />
-          <StatusTimeline order={order} />
-          <section aria-label="Товарные позиции" data-slot="items" className="order-4 empty:hidden lg:order-none" />
-          <section aria-label="Итог" data-slot="totals" className="order-5 empty:hidden lg:order-none" />
-        </div>
-        <aside className="contents lg:sticky lg:top-6 lg:block lg:space-y-6">
-          <div className="order-3 lg:order-none">
-            <PaymentCard order={order} />
-          </div>
-          <div data-slot="payer" className="order-6 empty:hidden lg:order-none" />
+        <NextActionCard order={order} className="lg:col-start-1" />
+        <StatusTimeline order={order} className="lg:col-start-1" />
+        <aside className="space-y-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:sticky lg:top-6 lg:self-start">
+          <PaymentCard order={order} />
+          {/* GEC-09: <PayerDetails /> */}
         </aside>
+        {/* GEC-07: <OrderItems /> и <OrderTotals /> в колонку lg:col-start-1 */}
       </div>
     </div>
   );

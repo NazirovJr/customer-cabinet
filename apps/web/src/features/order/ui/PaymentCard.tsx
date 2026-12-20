@@ -8,9 +8,13 @@ type Props = { order: Order; action?: ReactNode };
 
 export function PaymentCard({ order, action }: Props) {
   const { invoice, paymentStatus } = order;
+  const cancelled = order.status === 'cancelled' && paymentStatus !== 'paid';
+  const emptyNote = cancelled
+    ? 'Заявка отменена, оплата не требуется'
+    : PAYMENT_STATUS_LABELS.not_invoiced.description;
   const { tone, icon } = PAYMENT_STATUS_VIEW[paymentStatus];
   return (
-    <Card role="region" aria-labelledby="payment-title" className="space-y-4 border-t-4 border-t-ink-muted">
+    <Card as="section" aria-labelledby="payment-title" className="space-y-4 border-t-4 border-t-ink-muted">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="payment-title" className="text-title font-semibold">
           Оплата
@@ -31,7 +35,7 @@ export function PaymentCard({ order, action }: Props) {
           </div>
         </dl>
       ) : (
-        <p className="text-body text-ink-muted">Счёт появится, когда подберём товары</p>
+        <p className="text-body text-ink-muted">{emptyNote}</p>
       )}
       {action}
     </Card>

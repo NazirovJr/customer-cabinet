@@ -9,7 +9,7 @@ export function OrderHeader({ order }: { order: Order }) {
     <header className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-heading">Заявка № {order.number}</h1>
-        <Badge tone={tone} icon={icon} className="text-body">
+        <Badge tone={tone} icon={icon} size="md">
           {ORDER_STATUS_LABELS[order.status].title}
         </Badge>
       </div>
