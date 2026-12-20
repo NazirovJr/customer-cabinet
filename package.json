@@ -23,7 +23,10 @@
     "e2e": "npm run e2e --workspaces --if-present",
     "format": "prettier --write .",
     "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:migrate:deploy": "npm run migrate:deploy -w @gector/api",
+    "db:seed": "npm run build:shared && npm run prisma:generate -w @gector/api && npm run seed -w @gector/api",
+    "set-api-domain": "node scripts/set-api-domain.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

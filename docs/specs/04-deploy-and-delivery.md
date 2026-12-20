@@ -43,6 +43,19 @@ GitHub Actions на push и PR: install → lint → typecheck → unit → buil
 4. В `apps/web/vercel.json` — rewrite `/api/:path*` на домен API: фронт ходит на свой origin, CORS в проде не нужен.
 5. `VITE_DATA_SOURCE=api`, повторный деплой фронта. Автофолбэк остаётся включён.
 
+#### Решение по запуску NestJS на Vercel (GEC-14)
+
+У Vercel есть нативная поддержка NestJS: `src/main.ts` с `app.listen()` собирается в одну функцию без настройки ([документация](https://vercel.com/docs/frameworks/backend/nestjs)). Выбрана serverless-обёртка:
+
+- PDF счёта и сгенерированный Prisma-клиент должны гарантированно попасть в функцию; `includeFiles` в `vercel.json` ([functions](https://vercel.com/docs/project-configuration/vercel-json#functions)) задаётся для конкретного файла функции, а у нативного пресета путь к функции не определён в документации.
+- Prisma-клиент и DI Nest требуют `emitDecoratorMetadata`, которого нет в esbuild: на Vercel запускается уже собранный `nest build`, а не TS.
+
+Реализация: `apps/api/api/index.js` реэкспортирует `handler` из `dist/serverless.js` (`src/serverless.ts`: приложение создаётся один раз на инстанс, без `listen`, express-адаптер). `apps/api/vercel.json`: `framework: null` (отключает пресет NestJS), `rewrites` всех путей на `/api`, `includeFiles: {dist,assets}/**`, `regions: ["fra1"]` (рядом с Neon `eu-central-1`), `maxDuration: 30`. Пошаговая инструкция: [deploy.md](../deploy.md).
+
+Связка фронта: `vercel.json` не поддерживает переменные окружения в rewrites, поэтому домен API подставляется в `apps/web/vercel.json` один раз командой `npm run set-api-domain -- https://<домен-api>`. Пока стоит плейсхолдер (`*.invalid`), `VITE_DATA_SOURCE=static` и сайт работает на моке.
+
+Ограничения serverless: throttler хранит счётчики в памяти инстанса и между инстансами не суммирует (защита от злоупотреблений приблизительная; в проде Redis или Vercel Firewall); пул `pg` — до 5 соединений на инстанс через pooler Neon.
+
 Запасной вариант, если NestJS на Vercel Functions не заведётся за разумное время: API на Render (Docker), остальное без изменений.
 
 Vercel CLI, вход в аккаунты Vercel/Neon и создание публичного репозитория GitHub выполняет или подтверждает автор — это действия от его имени.
