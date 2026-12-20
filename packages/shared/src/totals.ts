@@ -7,14 +7,15 @@ export interface Totals {
   isFinal: boolean;
 }
 
-const isPriced = (i: OrderItem) => i.status === 'matched' && i.lineTotalKopecks !== null;
+const isPriced = (i: OrderItem): i is OrderItem & { lineTotalKopecks: Kopecks } =>
+  i.status === 'matched' && i.lineTotalKopecks !== null;
 
 export function calcTotals(items: readonly OrderItem[]): Totals {
   const priced = items.filter(isPriced);
   return {
     pricedCount: priced.length,
     totalCount: items.length,
-    pricedTotalKopecks: priced.reduce((sum, i) => sum + (i.lineTotalKopecks ?? 0), 0),
+    pricedTotalKopecks: priced.reduce((sum, i) => sum + i.lineTotalKopecks, 0),
     isFinal: !items.some((i) => i.status === 'pending' || i.status === 'needs_clarification'),
   };
 }
@@ -22,7 +23,11 @@ export function calcTotals(items: readonly OrderItem[]): Totals {
 /** expectedTotalKopecks — для базовой заявки (инвариант 2), у остальных суммы меняются. */
 export function assertOrderInvariants(order: Order, opts: { expectedTotalKopecks?: Kopecks } = {}): void {
   for (const i of order.items) {
-    if (i.unitPriceKopecks !== null && i.quantity * i.unitPriceKopecks !== i.lineTotalKopecks) {
+    const { unitPriceKopecks: price, lineTotalKopecks: total } = i;
+    if ((price === null) !== (total === null)) {
+      throw new Error(`Позиция ${i.id}: цена и сумма должны быть заданы вместе`);
+    }
+    if (price !== null && i.quantity * price !== total) {
       throw new Error(`Позиция ${i.id}: quantity × unitPriceKopecks !== lineTotalKopecks`);
     }
   }

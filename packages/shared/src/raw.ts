@@ -18,14 +18,14 @@ export const RawOrder = z.object({
   currency: z.literal('RUB'),
   totalKopecks: Kopecks,
   payer: Payer,
-  invoice: Invoice.omit({ totalKopecks: true }).nullable(),
+  invoice: Invoice.omit({ totalKopecks: true }).extend({ url: z.string() }).nullable(),
   items: z.array(
     z.object({
       id: z.number().int(),
       clientName: z.string(),
       supplierName: z.string().nullable(),
       supplierSku: z.string().nullable(),
-      quantity: z.number(),
+      quantity: z.number().int().positive(),
       unit: z.string(),
       unitPriceKopecks: Kopecks.nullable(),
       lineTotalKopecks: Kopecks.nullable(),
@@ -52,7 +52,22 @@ export const DEMO_DATES = {
 
 export function fromRawOrder(input: unknown): Order {
   const raw = RawOrder.parse(input);
+  if (raw.totalCount !== raw.items.length) {
+    throw new Error(`totalCount (${raw.totalCount}) не равен числу позиций (${raw.items.length})`);
+  }
+  const matched = raw.items.filter((i) => i.status === 'matched').length;
+  if (raw.processedCount !== matched) {
+    throw new Error(`processedCount (${raw.processedCount}) не равен числу подобранных позиций (${matched})`);
+  }
   const invoiced = raw.invoice !== null;
+  // адрес счёта (url) не часть контракта и отбрасывается
+  const invoice = raw.invoice && {
+    number: raw.invoice.number,
+    filename: raw.invoice.filename,
+    totalKopecks: raw.totalKopecks,
+    isTraining: raw.invoice.isTraining,
+    note: raw.invoice.note,
+  };
   const items: OrderItem[] = raw.items.map((i) => ({ ...i, note: null }));
   const events: OrderEvent[] = [
     { status: 'received', at: DEMO_DATES.createdAt, note: null },
@@ -68,7 +83,7 @@ export function fromRawOrder(input: unknown): Order {
     payer: raw.payer,
     manager: DEMO_MANAGER,
     items,
-    invoice: raw.invoice && { ...raw.invoice, totalKopecks: raw.totalKopecks },
+    invoice,
     clarification: null,
     events,
     createdAt: DEMO_DATES.createdAt,
