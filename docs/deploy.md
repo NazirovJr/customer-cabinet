@@ -60,7 +60,8 @@ curl -OJ https://<api>/api/v1/orders/demo-853933/invoice
 | Симптом | Что делать |
 |---|---|
 | Build: `Cannot find module '@gector/shared'` или нет `packages/shared` | не включена опция «Include source files outside of the Root Directory»; проверьте, что `installCommand` из `vercel.json` выполнился (`npm ci` в корне) |
-| Runtime: `Cannot find module '../dist/serverless'` или `.../generated/prisma/client` | `buildCommand` не отработал или `includeFiles` не сработал; смотрите, прошёл ли `prisma generate` и `nest build` в Build Logs |
+| Runtime: `Cannot find module '../dist/serverless.bundle'` или `.../generated/prisma/client` | `buildCommand` не отработал или `includeFiles` не сработал; смотрите, прошёл ли `prisma generate` и `nest build` и сборка бандла (`scripts/bundle-serverless.mjs`) в Build Logs |
+| Runtime: `ERR_REQUIRE_ESM` | Vercel не загружает ESM-пакеты NestJS 12 через `require()`; функция должна подключать `dist/serverless.bundle.js` (собирает esbuild), а не `dist/serverless.js` |
 | Build: ошибка про Output Directory | в `apps/api/public` должен быть `.gitkeep` (закоммичен) |
 | 404 от Nest на `/api/v1/health` (в теле `Cannot GET ...`) | потерян путь: rewrite должен быть `/:path*` → `/api?__path=:path*`, Framework Preset должен быть Other |
 | 500 `FUNCTION_INVOCATION_FAILED` | Runtime Logs: отсутствует `DATABASE_URL` (env валидируется при старте), версия Node (нужна 22.x), нехватка файлов |
