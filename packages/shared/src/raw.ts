@@ -45,9 +45,12 @@ export const DEMO_MANAGER: Manager = Manager.parse({
 });
 
 export const DEMO_DATES = {
-  createdAt: '2025-03-10T09:15:00.000Z',
-  matchingAt: '2025-03-10T11:40:00.000Z',
-  offerReadyAt: '2025-03-11T14:05:00.000Z',
+  createdAt: '2026-12-07T09:15:00.000Z',
+  matchingAt: '2026-12-07T11:40:00.000Z',
+  clarificationAt: '2026-12-08T10:20:00.000Z',
+  offerReadyAt: '2026-12-09T14:05:00.000Z',
+  fulfilmentAt: '2026-12-10T10:30:00.000Z',
+  completedAt: '2026-12-14T16:00:00.000Z',
 } as const;
 
 export function fromRawOrder(input: unknown): Order {
