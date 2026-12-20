@@ -68,3 +68,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Подписи ячеек в карточном режиме списка позиций; для скринридеров пустая альтернатива, на широком контейнере скрыты */
+.item-cell::before {
+  content: attr(data-label);
+  content: attr(data-label) / '';
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
+@container (min-width: 34rem) {
+  .item-cell::before {
+    display: none;
+  }
+}
