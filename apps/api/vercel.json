@@ -3,8 +3,9 @@
   "framework": null,
   "installCommand": "cd ../.. && npm ci",
   "buildCommand": "npm run build",
+  "outputDirectory": "public",
   "regions": ["fra1"],
-  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "rewrites": [{ "source": "/:path*", "destination": "/api?__path=:path*" }],
   "functions": {
     "api/index.js": {
       "includeFiles": "{dist,assets}/**",
