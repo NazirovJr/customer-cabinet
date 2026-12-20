@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "engines": {
     "node": ">=22"
@@ -13,9 +13,12 @@
   "scripts": {
     "dev": "npm run dev --workspace @gector/web --if-present",
     "dev:full": "npm run dev:full --workspaces --if-present",
+    "build:shared": "npm run build -w @gector/shared",
     "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
+    "pretypecheck": "npm run build:shared",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "pretest": "npm run build:shared",
     "test": "npm run test --workspaces --if-present",
     "e2e": "npm run e2e --workspaces --if-present",
     "format": "prettier --write ."
