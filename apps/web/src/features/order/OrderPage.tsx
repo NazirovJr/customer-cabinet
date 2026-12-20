@@ -1,3 +1,4 @@
+import { deriveNextAction } from '@gector/shared';
 import { useParams } from 'react-router-dom';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
@@ -64,6 +65,7 @@ export function OrderPage() {
 
   const { order, origin, invoiceUrl } = data;
   const { invoice } = order;
+  const noteInAction = deriveNextAction(order).kind === 'pay_invoice';
   return (
     <div className="space-y-6">
       <title>{`Заявка № ${order.number} — Учебный поставщик`}</title>
@@ -86,7 +88,16 @@ export function OrderPage() {
         <aside className="space-y-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:sticky lg:top-6 lg:self-start">
           <PaymentCard
             order={order}
-            action={invoice && <InvoiceButton invoice={invoice} url={invoiceUrl} />}
+            action={
+              invoice && (
+                <InvoiceButton
+                  invoice={invoice}
+                  url={invoiceUrl}
+                  showNote={!noteInAction}
+                  paid={order.paymentStatus === 'paid'}
+                />
+              )
+            }
           />
           <PayerCard order={order} />
         </aside>

@@ -16,10 +16,11 @@ type Props = {
   variant?: Extract<ButtonVariant, 'primary' | 'secondary'>;
   /** Пометка об учебном счёте под кнопкой */
   showNote?: boolean;
+  paid?: boolean;
   className?: string;
 };
 
-export function InvoiceButton({ invoice, url, variant = 'secondary', showNote = true, className }: Props) {
+export function InvoiceButton({ invoice, url, variant = 'secondary', showNote = true, paid = false, className }: Props) {
   return (
     <div className={cn('space-y-2', className)}>
       <a href={url} download={invoiceFileName(invoice)} className={buttonClasses(variant, 'w-full sm:w-auto')}>
@@ -28,6 +29,7 @@ export function InvoiceButton({ invoice, url, variant = 'secondary', showNote = 
       </a>
       <p className="text-caption text-current opacity-80">
         {INVOICE_SIZE_LABEL}
+        {paid && ' · Счёт оплачен'}
         {showNote && invoice.isTraining && <> · {invoice.note}</>}
       </p>
     </div>
