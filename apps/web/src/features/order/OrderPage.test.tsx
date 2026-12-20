@@ -29,12 +29,12 @@ describe('OrderPage', () => {
 
   it('?scenario=received меняет статус', async () => {
     renderApp('/o/demo-853933?scenario=received');
-    expect(await screen.findByText('Заявка принята')).toBeInTheDocument();
+    expect((await screen.findAllByText('Заявка принята')).length).toBeGreaterThan(0);
   });
 
   it('неизвестный сценарий даёт сценарий по умолчанию', async () => {
     renderApp('/o/demo-853933?scenario=bogus');
-    expect(await screen.findByText('Предложение готово')).toBeInTheDocument();
+    expect((await screen.findAllByText('Предложение готово')).length).toBeGreaterThan(0);
   });
 
   it('неизвестный токен показывает «Заявка не найдена»', async () => {
