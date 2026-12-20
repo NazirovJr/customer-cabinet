@@ -8,6 +8,8 @@ import { OrderNotFoundError } from './api/OrderRepository';
 import { NotFoundPage } from './NotFoundPage';
 import { NextActionCard } from './ui/NextActionCard';
 import { OrderHeader } from './ui/OrderHeader';
+import { OrderItems } from './ui/OrderItems';
+import { OrderTotals } from './ui/OrderTotals';
 import { PaymentCard } from './ui/PaymentCard';
 import { StatusTimeline } from './ui/StatusTimeline';
 
@@ -29,6 +31,15 @@ function OrderSkeleton() {
           <Card className="space-y-3">
             <Skeleton className="h-5 w-1/4" />
             <Skeleton className="h-16 w-full" />
+          </Card>
+          <Card className="space-y-3">
+            <Skeleton className="h-6 w-1/3" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </Card>
+          <Card className="space-y-3">
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-9 w-1/2" />
           </Card>
         </div>
         <Card className="space-y-3">
@@ -79,7 +90,8 @@ export function OrderPage() {
           <PaymentCard order={order} />
           {/* GEC-09: <PayerDetails /> */}
         </aside>
-        {/* GEC-07: <OrderItems /> и <OrderTotals /> в колонку lg:col-start-1 */}
+        <OrderItems order={order} className="lg:col-start-1" />
+        <OrderTotals order={order} className="lg:col-start-1" />
       </div>
     </div>
   );
