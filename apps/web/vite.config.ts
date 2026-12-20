@@ -9,6 +9,7 @@ export default defineConfig({
   server: { proxy: { '/api': 'http://localhost:3000' } },
   test: {
     environment: 'jsdom',
+    exclude: ['e2e/**', 'node_modules/**'],
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
   },

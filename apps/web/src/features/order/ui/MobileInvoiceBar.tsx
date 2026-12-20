@@ -12,7 +12,7 @@ export function MobileInvoiceBar({ order, invoiceUrl }: Props) {
   const total = formatMoney(invoice.totalKopecks);
   return (
     <div
-      className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-card sm:-mx-6 sm:px-6 lg:hidden"
+      className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-card sm:-mx-6 sm:px-6 print:hidden lg:hidden"
     >
       <div className="min-w-0">
         <p className="text-caption text-ink-muted">Сумма счёта</p>

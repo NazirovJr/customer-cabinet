@@ -1,10 +1,9 @@
 import { DEFAULT_SCENARIO, SCENARIOS, isScenarioId, type ScenarioId } from '@gector/shared';
-import { ChevronDown, FlaskConical } from 'lucide-react';
+import { ChevronDown, ChevronUp, FlaskConical } from 'lucide-react';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { resolveDataSource, type DataSource, type OrderOrigin } from '@/features/order/api/dataSource';
 import { useOrder } from '@/features/order/api/useOrder';
-import { cn } from '@/shared/lib/cn';
 import { DemoRadioGroup } from './DemoRadioGroup';
 
 const STORAGE_KEY = 'gector.demoPanel.collapsed';
@@ -68,7 +67,7 @@ export function DemoPanel() {
   };
 
   return (
-    <section aria-label="Демо-режим" className="border-b-2 border-dashed border-demo-line bg-demo-soft text-demo-ink">
+    <section aria-label="Демо-режим" className="border-b-2 print:hidden border-dashed border-demo-line bg-demo-soft text-demo-ink">
       <div className="mx-auto max-w-5xl px-4 py-2 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <p className="flex min-w-0 items-center gap-2 text-caption">
@@ -84,7 +83,7 @@ export function DemoPanel() {
             className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2 text-caption font-medium hover:bg-white/60"
           >
             {collapsed ? 'Развернуть' : 'Свернуть'}
-            <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', !collapsed && 'rotate-180')} />
+            {collapsed ? <ChevronDown aria-hidden="true" className="size-4 shrink-0" /> : <ChevronUp aria-hidden="true" className="size-4 shrink-0" />}
           </button>
         </div>
         <div id="demo-panel-body" hidden={collapsed} className="space-y-3 pb-2">
