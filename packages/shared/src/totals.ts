@@ -1,0 +1,36 @@
+import type { Kopecks, Order, OrderItem } from './schemas';
+
+export interface Totals {
+  pricedCount: number;
+  totalCount: number;
+  pricedTotalKopecks: Kopecks;
+  isFinal: boolean;
+}
+
+const isPriced = (i: OrderItem) => i.status === 'matched' && i.lineTotalKopecks !== null;
+
+export function calcTotals(items: readonly OrderItem[]): Totals {
+  const priced = items.filter(isPriced);
+  return {
+    pricedCount: priced.length,
+    totalCount: items.length,
+    pricedTotalKopecks: priced.reduce((sum, i) => sum + (i.lineTotalKopecks ?? 0), 0),
+    isFinal: !items.some((i) => i.status === 'pending' || i.status === 'needs_clarification'),
+  };
+}
+
+/** expectedTotalKopecks — для базовой заявки (инвариант 2), у остальных суммы меняются. */
+export function assertOrderInvariants(order: Order, opts: { expectedTotalKopecks?: Kopecks } = {}): void {
+  for (const i of order.items) {
+    if (i.unitPriceKopecks !== null && i.quantity * i.unitPriceKopecks !== i.lineTotalKopecks) {
+      throw new Error(`Позиция ${i.id}: quantity × unitPriceKopecks !== lineTotalKopecks`);
+    }
+  }
+  const { pricedTotalKopecks } = calcTotals(order.items);
+  if (opts.expectedTotalKopecks !== undefined && pricedTotalKopecks !== opts.expectedTotalKopecks) {
+    throw new Error(`Сумма позиций ${pricedTotalKopecks} !== ${opts.expectedTotalKopecks}`);
+  }
+  if (order.invoice && order.invoice.totalKopecks !== pricedTotalKopecks) {
+    throw new Error(`Сумма счёта ${order.invoice.totalKopecks} !== сумме позиций ${pricedTotalKopecks}`);
+  }
+}
