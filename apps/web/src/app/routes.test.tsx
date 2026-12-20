@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { renderApp } from '@/test-utils';
+import { renderApp } from '@/test/utils';
 
 describe('маршруты', () => {
   it('редиректит / на демо-заявку и рисует layout', async () => {

@@ -11,9 +11,12 @@ export class ApiOrderRepository implements OrderRepository {
     return `${this.baseUrl}/api/v1/orders/${encodeURIComponent(token)}${suffix}${query}`;
   }
 
-  async getOrder(token: string, scenario: ScenarioId) {
+  async getOrder(token: string, scenario: ScenarioId, signal?: AbortSignal) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+    const onAbort = () => controller.abort(signal?.reason);
+    if (signal?.aborted) onAbort();
+    signal?.addEventListener('abort', onAbort, { once: true });
     try {
       const res = await fetch(this.url(token, scenario), { signal: controller.signal });
       if (res.status === 404) throw new OrderNotFoundError();
@@ -21,6 +24,7 @@ export class ApiOrderRepository implements OrderRepository {
       return Order.parse(await res.json());
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
     }
   }
 

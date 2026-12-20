@@ -1,12 +1,16 @@
 import { baseOrder } from '@gector/shared';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
-import { renderApp } from '@/test-utils';
+import { StaticOrderRepository } from './api/StaticOrderRepository';
+import { renderApp } from '@/test/utils';
 
 const FALLBACK = 'Показаны демо-данные: сервер недоступен';
 const API = '/o/demo-853933?source=api';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function stubFetch(impl: () => Promise<unknown>) {
   const fn = vi.fn<(...args: unknown[]) => Promise<unknown>>(() => impl());
@@ -72,5 +76,21 @@ describe('OrderPage', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/v1/orders/demo-853933?scenario=offer-partial');
     expect(screen.queryByText(FALLBACK)).not.toBeInTheDocument();
+  });
+
+  it('ошибка: h1, «Повторить» и успешный повтор', async () => {
+    vi.spyOn(StaticOrderRepository.prototype, 'getOrder').mockRejectedValueOnce(new Error('boom')).mockRejectedValueOnce(new Error('boom'));
+    renderApp('/o/demo-853933');
+    expect(await screen.findByRole('alert', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Заявка' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Заявка № 853933' })).toBeInTheDocument();
+  });
+
+  it('плашка фолбэка: «Повторить запрос» делает новый запрос', async () => {
+    const fetchMock = stubFetch(() => Promise.reject(new TypeError('Failed to fetch')));
+    renderApp(API);
+    fireEvent.click(await screen.findByRole('button', { name: 'Повторить запрос' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
 });

@@ -21,9 +21,10 @@ export async function fetchOrder(
   token: string,
   scenario: ScenarioId,
   apiBaseUrl = '',
+  signal?: AbortSignal,
 ): Promise<OrderResult> {
   const load = async (repo: OrderRepository, origin: OrderOrigin): Promise<OrderResult> => ({
-    order: await repo.getOrder(token, scenario),
+    order: await repo.getOrder(token, scenario, signal),
     origin,
     invoiceUrl: repo.getInvoiceUrl(token, scenario),
   });
@@ -32,7 +33,8 @@ export async function fetchOrder(
   try {
     return await load(new ApiOrderRepository(apiBaseUrl), 'api');
   } catch (e) {
-    if (e instanceof OrderNotFoundError) throw e;
+    // Отмена и «не найдено» фолбэком не лечатся
+    if (e instanceof OrderNotFoundError || signal?.aborted) throw e;
     return load(new StaticOrderRepository(), 'static-fallback');
   }
 }

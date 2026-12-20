@@ -12,6 +12,7 @@ import { NotFoundPage } from './NotFoundPage';
 function OrderSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Загрузка заявки">
+      <h1 className="sr-only">Заявка</h1>
       <Skeleton className="h-8 w-1/2" />
       <Card className="space-y-3">
         <Skeleton className="h-6 w-1/3" />
@@ -36,6 +37,7 @@ export function OrderPage() {
   if (error) {
     return (
       <Alert tone="attention" title="Не удалось загрузить заявку">
+        <h1 className="sr-only">Заявка</h1>
         <p>Проверьте соединение и попробуйте ещё раз.</p>
         <Button className="mt-3" variant="secondary" onClick={() => void refetch()} disabled={isFetching}>
           Повторить
@@ -49,7 +51,12 @@ export function OrderPage() {
     <div className="space-y-6">
       <title>{`Заявка № ${order.number} — Учебный поставщик`}</title>
       {origin === 'static-fallback' && (
-        <Alert tone="neutral">Показаны демо-данные: сервер недоступен</Alert>
+        <Alert tone="neutral">
+          <p>Показаны демо-данные: сервер недоступен</p>
+          <Button className="mt-3" variant="secondary" onClick={() => void refetch()} disabled={isFetching}>
+            Повторить запрос
+          </Button>
+        </Alert>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-heading">Заявка № {order.number}</h1>
