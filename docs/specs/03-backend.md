@@ -4,7 +4,9 @@
 
 ## Стек
 
-NestJS 11, Prisma, PostgreSQL (Neon в проде, Docker локально), Zod-схемы из `@gector/shared` для контракта ответа, Swagger (`/api/docs`), Jest + supertest.
+NestJS 12 (пакеты ESM-only, приложение остаётся CommonJS на Node 22.12+), Prisma 7 (генератор `prisma-client` в `src/generated/prisma`, driver adapter `@prisma/adapter-pg`, конфигурация CLI в `prisma.config.ts`), PostgreSQL (Neon в проде, Docker локально), Zod-схемы из `@gector/shared` для контракта ответа, Swagger (`/api/docs`), Vitest + supertest (Jest не грузит ESM-пакеты Nest 12 на Node ниже 24.9).
+
+Подключение к БД: рантайм использует `DATABASE_URL` (для Neon — pooled, хост с `-pooler`), Prisma CLI (migrate, seed) — `DIRECT_URL` (прямая строка), при её отсутствии `DATABASE_URL`.
 
 > Перед реализацией сверить актуальную документацию Prisma (конфигурация, driver adapters для Neon) и деплоя NestJS на Vercel — версии мажорные, детали могли измениться.
 

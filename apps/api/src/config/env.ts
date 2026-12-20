@@ -6,7 +6,11 @@ export const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
-  WEB_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  WEB_ORIGIN: z
+    .string()
+    .min(1)
+    .default('http://localhost:5173')
+    .transform((v) => v.replace(/\/+$/, '')),
   PORT: z.coerce.number().int().positive().default(3000),
 });
 

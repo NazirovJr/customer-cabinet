@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "prisma generate && nest start --watch",
-    "build": "prisma generate && nest build",
+    "build": "npm --prefix ../.. run build:shared && prisma generate && nest build",
     "start": "node dist/main.js",
-    "typecheck": "prisma generate && tsc --noEmit",
+    "typecheck": "npm --prefix ../.. run build:shared && prisma generate && tsc --noEmit",
     "test": "vitest run",
     "prisma:generate": "prisma generate",
     "migrate:dev": "prisma migrate dev",
@@ -42,5 +42,8 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }
