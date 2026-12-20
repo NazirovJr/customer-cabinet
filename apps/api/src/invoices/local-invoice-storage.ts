@@ -18,8 +18,8 @@ export class LocalInvoiceStorage implements InvoiceStorage {
   }
 
   async read(storageKey: string): Promise<Buffer> {
-    // ключ — только имя файла: любые разделители и абсолютные пути отвергаются
-    if (!storageKey || isAbsolute(storageKey) || basename(storageKey) !== storageKey || storageKey === '..' || storageKey.includes('\0')) {
+    // ключ — только имя файла; разделители проверяются явно: на Linux «\» и «C:» — обычные символы имени
+    if (!storageKey || /[\\/:\0]/.test(storageKey) || isAbsolute(storageKey) || basename(storageKey) !== storageKey || storageKey === '..') {
       throw new InvalidStorageKeyError('Недопустимый ключ файла');
     }
     for (const dir of this.dirs) {
