@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { DEMO_TOKEN, createTestApp } from './helpers';
+import { DEMO_TOKEN, buildOrderRecord, createTestApp } from './helpers';
 
 vi.stubEnv('DEMO_MODE', 'true');
 
@@ -58,29 +58,27 @@ describe('GET /api/v1/orders/:token/invoice', () => {
   });
 });
 
-describe('GET /api/v1/orders/:token/invoice без счёта в БД', () => {
-  it('409 INVOICE_NOT_ISSUED', async () => {
+describe('GET /api/v1/orders/:token/invoice, особые случаи', () => {
+  const url = `/api/v1/orders/${DEMO_TOKEN}/invoice`;
+
+  it('без счёта в БД: 409 INVOICE_NOT_ISSUED', async () => {
     const { app, findUnique } = await createTestApp();
-    const original = findUnique.getMockImplementation();
-    findUnique.mockImplementation(async (args) => {
-      const record = await original?.(args);
-      return record && { ...record, invoices: [] };
-    });
-    const res = await request(app.getHttpServer()).get(`/api/v1/orders/${DEMO_TOKEN}/invoice`).expect(409);
+    findUnique.mockResolvedValueOnce({ ...buildOrderRecord(), invoices: [] });
+    const res = await request(app.getHttpServer()).get(url).expect(409);
     expect(res.body.code).toBe('INVOICE_NOT_ISSUED');
     await app.close();
   });
 
-  it('файл отсутствует в хранилище: 503 без пути в ответе', async () => {
+  it('файл отсутствует в хранилище: 503, ошибка залогирована, пути в ответе нет', async () => {
     const { app, findUnique } = await createTestApp();
-    const original = findUnique.getMockImplementation();
-    findUnique.mockImplementation(async (args) => {
-      const record = await original?.(args);
-      return record && { ...record, invoices: record.invoices.map((i) => ({ ...i, storageKey: 'missing.pdf' })) };
-    });
-    const res = await request(app.getHttpServer()).get(`/api/v1/orders/${DEMO_TOKEN}/invoice`).expect(503);
+    const record = buildOrderRecord();
+    findUnique.mockResolvedValueOnce({ ...record, invoices: record.invoices.map((i) => ({ ...i, storageKey: 'missing.pdf' })) });
+    const spy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const res = await request(app.getHttpServer()).get(url).expect(503);
     expect(res.body).toMatchObject({ statusCode: 503, code: 'INVOICE_UNAVAILABLE' });
     expect(JSON.stringify(res.body)).not.toContain('missing');
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('InvoiceFileNotFoundError'));
+    spy.mockRestore();
     await app.close();
   });
 });

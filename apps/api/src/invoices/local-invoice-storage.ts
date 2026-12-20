@@ -1,22 +1,21 @@
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, isAbsolute, join, resolve, sep } from 'node:path';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Env } from '../config/env';
 import { InvalidStorageKeyError, InvoiceFileNotFoundError, type InvoiceStorage } from './invoice-storage';
-
-// Каталог ассетов: dist/assets (nest build), apps/api/assets (dev, тесты, node dist), затем от cwd (serverless, монорепо-корень)
-function defaultDirs(): string[] {
-  return [
-    join(__dirname, '..', 'assets', 'invoices'),
-    join(__dirname, '..', '..', 'assets', 'invoices'),
-    join(process.cwd(), 'assets', 'invoices'),
-    join(process.cwd(), 'apps', 'api', 'assets', 'invoices'),
-  ];
-}
 
 @Injectable()
 export class LocalInvoiceStorage implements InvoiceStorage {
-  private readonly dirs = defaultDirs();
+  private readonly dirs: string[];
+
+  constructor(@Optional() config?: ConfigService<Env, true>) {
+    const override = config?.get('INVOICE_ASSETS_DIR', { infer: true });
+    // dist/assets/invoices (nest build) и apps/api/assets/invoices (src, тесты, node dist без копирования)
+    this.dirs = override
+      ? [override]
+      : [join(__dirname, '..', 'assets', 'invoices'), join(__dirname, '..', '..', 'assets', 'invoices')];
+  }
 
   async read(storageKey: string): Promise<Buffer> {
     // ключ — только имя файла: любые разделители и абсолютные пути отвергаются
@@ -27,7 +26,11 @@ export class LocalInvoiceStorage implements InvoiceStorage {
       const root = resolve(dir);
       const path = resolve(root, storageKey);
       if (!path.startsWith(root + sep)) throw new InvalidStorageKeyError('Недопустимый ключ файла');
-      if (existsSync(path)) return readFile(path);
+      try {
+        return await readFile(path);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
     }
     throw new InvoiceFileNotFoundError(`Файл счёта не найден: ${storageKey}`);
   }

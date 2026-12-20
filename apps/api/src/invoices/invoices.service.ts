@@ -28,7 +28,7 @@ export class InvoicesService {
     try {
       return { content: await this.storage.read(invoice.storageKey), disposition: attachmentDisposition(invoice.number) };
     } catch (error) {
-      this.logger.error(`Не удалось прочитать файл счёта ${invoice.number}: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(`Не удалось прочитать файл счёта ${invoice.number}: ${error instanceof Error ? `${error.constructor.name}: ${error.message}` : String(error)}`);
       throw new HttpException(
         { code: 'INVOICE_UNAVAILABLE', message: 'Файл счёта временно недоступен' },
         HttpStatus.SERVICE_UNAVAILABLE,
