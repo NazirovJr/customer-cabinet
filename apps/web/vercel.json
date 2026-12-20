@@ -3,8 +3,19 @@
   "framework": "vite",
   "buildCommand": "cd ../.. && npm run build:shared && npm run build -w @gector/web",
   "outputDirectory": "dist",
+  "build": {
+    "env": {
+      "VITE_DATA_SOURCE": "api"
+    }
+  },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://customer-cabinet-api.vercel.app/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://customer-cabinet-api.vercel.app/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

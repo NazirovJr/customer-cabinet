@@ -163,7 +163,7 @@ docs/             спеки, тикеты, инструкция по депло
 
 1. Root Directory: `apps/web`; Framework Preset: Vite.
 2. Сборку и rewrites задаёт `apps/web/vercel.json` (`cd ../.. && npm run build:shared && npm run build -w @gector/web`, вывод `dist`, SPA-rewrite на `index.html`).
-3. Переменная окружения: `VITE_DATA_SOURCE=static`.
+3. Источник данных: `VITE_DATA_SOURCE=api` задан в `apps/web/vercel.json` (`build.env`); для отката на мок достаточно поменять значение на `static`.
 4. Deploy; дальнейшие деплои идут по `git push`. Секретов нет.
 
 **API (выполнено).** Проект Vercel `customer-cabinet-api` (Root Directory `apps/api`, пресет Other, serverless-обёртка `api/index.js`) + Neon Postgres (Франкфурт): миграции и сид применены через `DIRECT_URL`, в Vercel заданы `DATABASE_URL`, `DEMO_MODE`, `WEB_ORIGIN`, домен API подставлен во фронт командой `set-api-domain`. Функция собирается в один файл esbuild: среда Vercel не загружает ESM-пакеты NestJS 12 через `require()`. Пошагово, с чек-листом первого деплоя и откатом на мок: [docs/deploy.md](docs/deploy.md). Обоснование решения: [спека 04](docs/specs/04-deploy-and-delivery.md).
@@ -172,7 +172,7 @@ docs/             спеки, тикеты, инструкция по депло
 
 По ТЗ бэкенд добровольный; он сделан по моему решению и не меняет пользовательский сценарий: страница одинакова на API и на моке. Статус бэкенда:
 
-> **Статус бэкенда.** API развёрнут: <https://customer-cabinet-api.vercel.app/api/v1/health>, Swagger: <https://customer-cabinet-api.vercel.app/api/docs>. Заявка и счёт читаются из PostgreSQL (Neon). Демо по умолчанию открывается на статическом моке (`VITE_DATA_SOURCE=static`); серверный режим включается переключателем «Источник» в демо-панели или параметром `?source=api`. При недоступности API фронт переходит на мок.
+> **Статус бэкенда.** API развёрнут: <https://customer-cabinet-api.vercel.app/api/v1/health>, Swagger: <https://customer-cabinet-api.vercel.app/api/docs>. Заявка и счёт читаются из PostgreSQL (Neon). Демо по умолчанию работает через API (`VITE_DATA_SOURCE=api`); статический мок включается переключателем «Источник» в демо-панели или параметром `?source=static`. При недоступности API фронт переходит на мок.
 
 ### Что реализовано (`apps/api`, только чтение)
 

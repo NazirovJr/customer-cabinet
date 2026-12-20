@@ -73,12 +73,12 @@ curl -OJ https://<api>/api/v1/orders/demo-853933/invoice
 1. Подставьте домен API: `npm run set-api-domain -- https://customer-cabinet-api.vercel.app` (принимает только https origin без пути; правит единственный rewrite `/api/:path*` в `apps/web/vercel.json`; `vercel.json` не поддерживает env в rewrites). Закоммитьте.
 2. Rewrite `/api/*` стоит раньше SPA-rewrite, браузер ходит на свой origin, CORS не нужен.
 3. Проверьте `https://<web>/api/v1/health`.
-4. В проекте `customer-cabinet` задайте `VITE_DATA_SOURCE=api`, передеплойте фронт. Индикатор источника покажет «API».
+4. Режим фронта задаёт `build.env.VITE_DATA_SOURCE` в `apps/web/vercel.json` (сейчас `api`); после push Vercel пересоберёт фронт. Индикатор источника покажет «API».
 5. Проверка фолбэка: на preview-деплое сломайте домен в rewrite, страница должна перейти на статические данные с плашкой.
 
 ## Откат на мок
 
-Верните `VITE_DATA_SOURCE=static` в `customer-cabinet` и передеплойте (или сразу `?source=static` в ссылке). Остальное менять не нужно.
+Поменяйте `VITE_DATA_SOURCE` на `static` в `apps/web/vercel.json` и отправьте коммит (или сразу `?source=static` в ссылке). Остальное менять не нужно.
 
 ## Холодный старт и ограничения
 
