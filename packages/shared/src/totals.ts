@@ -1,3 +1,5 @@
+import { formatMoney } from './money';
+import { plural } from './plural';
 import type { Kopecks, Order, OrderItem } from './schemas';
 
 export interface Totals {
@@ -38,4 +40,29 @@ export function assertOrderInvariants(order: Order, opts: { expectedTotalKopecks
   if (order.invoice && order.invoice.totalKopecks !== pricedTotalKopecks) {
     throw new Error(`Сумма счёта ${order.invoice.totalKopecks} !== сумме позиций ${pricedTotalKopecks}`);
   }
+}
+
+/** Позиции, по которым предложения ещё нет (идёт подбор или ждём уточнения). */
+export const unresolvedCount = (items: readonly OrderItem[]): number =>
+  items.filter((i) => i.status === 'pending' || i.status === 'needs_clarification').length;
+
+/** «Одна позиция ещё подбирается» / «2 позиции ещё подбираются» / «21 позиция ещё подбирается». */
+export function unresolvedPhrase(n: number): string {
+  const noun = plural(n, ['позиция', 'позиции', 'позиций']);
+  const singular = plural(n, ['a', 'b', 'b']) === 'a';
+  if (n === 1) return 'Одна позиция ещё подбирается';
+  return `${n} ${noun} ещё ${singular ? 'подбирается' : 'подбираются'}`;
+}
+
+const NO_INVOICE_NOTE: Partial<Record<Order['status'], string>> = {
+  received: 'Цены появятся после подбора.',
+  matching: 'Сумма предварительная: подбор ещё идёт.',
+  awaiting_clarification: 'Сумма предварительная: подбор продолжится после вашего ответа.',
+};
+
+export function totalsNote(order: Order): string | null {
+  const n = unresolvedCount(order.items);
+  if (n === 0) return null;
+  if (!order.invoice) return NO_INVOICE_NOTE[order.status] ?? 'Сумма предварительная: подбор ещё идёт.';
+  return `${unresolvedPhrase(n)}. Когда найдём предложение, сумма заявки увеличится. Счёт ${order.invoice.number} на ${formatMoney(order.invoice.totalKopecks)} остаётся действительным — на добавленную позицию выставим отдельный счёт.`;
 }
