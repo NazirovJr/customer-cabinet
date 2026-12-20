@@ -11,14 +11,16 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "predev": "npm run build:shared",
     "dev": "npm run dev --workspace @gector/web --if-present",
+    "predev:full": "npm run build:shared",
     "dev:full": "npm run db:up && npm run prisma:generate -w @gector/api && npm run migrate:deploy -w @gector/api && npm run seed -w @gector/api && concurrently -k -n api,web -c cyan,magenta \"npm run dev -w @gector/api\" \"cross-env VITE_DATA_SOURCE=api npm run dev -w @gector/web\"",
     "build:shared": "npm run build -w @gector/shared",
     "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
     "pretypecheck": "npm run build:shared",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "pretest": "npm run build:shared",
+    "pretest": "npm run build:shared && npm run prisma:generate -w @gector/api",
     "test": "npm run test --workspaces --if-present",
     "e2e": "npm run e2e --workspaces --if-present",
     "format": "prettier --write .",
