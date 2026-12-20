@@ -18,8 +18,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Статический режим: собранное приложение без бэкенда
-    command: `npx vite build && npx vite preview --port ${PORT} --strictPort`,
+    // Статический режим: собранное приложение без бэкенда; в CI dist уже собран шагом build
+    command: `${process.env.CI ? '' : 'npx vite build && '}npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

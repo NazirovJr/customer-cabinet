@@ -19,3 +19,15 @@
 - e2e зелёные локально и в CI.
 - Lighthouse (мобильный): доступность ≥ 95, без критичных замечаний.
 - Скриншоты десктопа и телефона для README лежат в `docs/screenshots/`.
+
+## Результат
+
+Lighthouse 13.9.1 (мобильный пресет по умолчанию, `vite preview` собранного приложения, `/o/demo-853933`, статический режим):
+
+| Категория | Оценка |
+| --- | --- |
+| Доступность | 100 |
+| Рекомендации (best practices) | 100 |
+| Производительность | 100 (FCP 0,8 с, LCP 0,8 с, TBT 10 мс, CLS 0) |
+
+Непройденных аудитов нет. Запуск: `npx lighthouse http://localhost:4173/o/demo-853933 --only-categories=accessibility,best-practices,performance --chrome-flags="--headless"`; lighthouse в зависимости проекта не добавлен.

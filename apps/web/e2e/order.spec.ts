@@ -41,16 +41,23 @@ test('кнопка «Скачать счёт» отдаёт PDF', async ({ page 
   const response = await page.request.get(href as string);
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/pdf');
+  expect((await response.body()).subarray(0, 5).toString('latin1')).toBe('%PDF-');
 
   const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
   expect(download.suggestedFilename()).toBe('Счёт DEMO-853933.pdf');
 });
 
-test('демо-панель переключает сценарии: статус и URL', async ({ page }) => {
+test('демо-панель переключает сценарии: статус и URL', async ({ page, isMobile }) => {
   await page.goto(ORDER);
-  const expand = page.getByRole('button', { name: 'Развернуть' });
-  if (await expand.isVisible()) await expand.click();
   const group = page.getByRole('radiogroup', { name: 'Сценарий заявки' });
+  if (isMobile) {
+    // на телефоне панель свёрнута по умолчанию
+    await expect(group).toBeHidden();
+    await page.getByRole('button', { name: 'Развернуть' }).click();
+  } else {
+    await expect(page.getByRole('button', { name: 'Свернуть' })).toBeVisible();
+  }
+  await expect(group).toBeVisible();
   for (const s of SCENARIOS) {
     await group.getByRole('radio', { name: s.radio }).click();
     if (s.id === 'offer-partial') await expect(page).not.toHaveURL(/scenario=/);
@@ -78,7 +85,10 @@ test('неизвестный токен: страница 404', async ({ page })
 });
 
 test.describe('адаптив', () => {
-  for (const width of [375, 768, 1024, 1280, 1440]) {
+  // тесты сами задают ширины, дублировать в mobile-проекте незачем
+  test.beforeEach(({ isMobile }) => test.skip(isMobile, 'ширины задаются в тесте'));
+
+  for (const width of [320, 375, 768, 1024, 1280, 1440]) {
     test(`без горизонтальной прокрутки: ${width} px, все сценарии`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       for (const s of SCENARIOS) {
@@ -92,7 +102,7 @@ test.describe('адаптив', () => {
   test('375 px: липкая панель счёта видна и не перекрывает футер', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(ORDER);
-    const bar = page.getByText('Сумма счёта').locator('xpath=ancestor::div[contains(@class,"sticky")]');
+    const bar = page.getByRole('region', { name: 'Счёт к оплате' });
     await expect(bar).toBeVisible();
     await expect(bar.getByRole('link', { name: /Скачать счёт/ })).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -102,14 +112,19 @@ test.describe('адаптив', () => {
     expect((barBox?.y ?? 0) + (barBox?.height ?? 0)).toBeLessThanOrEqual((footerBox?.y ?? 0) + 1);
   });
 
-  test('375 px: шапка сайта в одну строку', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(ORDER);
-    for (const text of ['Учебный поставщик', 'Кабинет покупателя']) {
-      const box = await page.getByRole('banner').getByText(text).boundingBox();
-      expect(box?.height).toBeLessThan(30);
-    }
-  });
+  for (const width of [375, 320]) {
+    test(`${width} px: шапка сайта в одну строку, название не обрезано`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(ORDER);
+      // вторичная подпись скрыта на экранах уже 360 px
+      const texts = width >= 360 ? ['Учебный поставщик', 'Кабинет покупателя'] : ['Учебный поставщик'];
+      for (const text of texts) {
+        const el = page.getByRole('banner').getByText(text);
+        expect((await el.boundingBox())?.height).toBeLessThan(30);
+        expect(await el.evaluate((e) => e.scrollWidth <= e.clientWidth), `${text} обрезан`).toBe(true);
+      }
+    });
+  }
 
   test('таблица позиций не «дребезжит» около 1024 px', async ({ page }) => {
     const layouts: string[] = [];

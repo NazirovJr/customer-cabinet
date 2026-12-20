@@ -11,7 +11,8 @@ export function MobileInvoiceBar({ order, invoiceUrl }: Props) {
   if (!invoice || order.paymentStatus !== 'awaiting_payment') return null;
   const total = formatMoney(invoice.totalKopecks);
   return (
-    <div
+    <section
+      aria-label="Счёт к оплате"
       className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-card sm:-mx-6 sm:px-6 print:hidden lg:hidden"
     >
       <div className="min-w-0">
@@ -27,6 +28,6 @@ export function MobileInvoiceBar({ order, invoiceUrl }: Props) {
         <Download aria-hidden="true" className="size-5" />
         Скачать счёт
       </a>
-    </div>
+    </section>
   );
 }
