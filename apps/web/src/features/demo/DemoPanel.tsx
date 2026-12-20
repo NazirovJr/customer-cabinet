@@ -41,10 +41,12 @@ export function DemoPanel() {
   const scenario = isScenarioId(rawScenario) ? rawScenario : DEFAULT_SCENARIO;
   const source = resolveDataSource(import.meta.env, searchParams);
   const defaultSource = resolveDataSource(import.meta.env, new URLSearchParams());
-  const scenarioTitle = SCENARIOS.find((s) => s.id === scenario)?.title ?? scenario;
+  const current = SCENARIOS.find((s) => s.id === scenario);
+  const scenarioTitle = current?.title ?? scenario;
+  const scenarioDescription = current?.description;
 
   // Значение по умолчанию убираем из URL; остальные параметры сохраняются
-  const update = (key: 'scenario' | 'source', value: string, fallback: string) =>
+  const update = (key: 'scenario' | 'source', value: string, fallback: string, replace: boolean) =>
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -52,7 +54,7 @@ export function DemoPanel() {
         else next.set(key, value);
         return next;
       },
-      { preventScrollReset: true },
+      { preventScrollReset: true, replace },
     );
 
   const toggle = () => {
@@ -91,11 +93,12 @@ export function DemoPanel() {
             <p className="text-caption font-medium">Сценарий</p>
             <DemoRadioGroup<ScenarioId>
               label="Сценарий заявки"
-              className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+              className="grid grid-cols-2 sm:flex"
               options={SCENARIOS.map((s) => ({ value: s.id, label: s.title }))}
               value={scenario}
-              onChange={(v) => update('scenario', v, DEFAULT_SCENARIO)}
+              onChange={(v, kb) => update('scenario', v, DEFAULT_SCENARIO, kb)}
             />
+            <p className="text-caption">{scenarioDescription}</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex items-center gap-2">
@@ -104,7 +107,7 @@ export function DemoPanel() {
                 label="Источник данных"
                 options={SOURCES}
                 value={source}
-                onChange={(v) => update('source', v, defaultSource)}
+                onChange={(v, kb) => update('source', v, defaultSource, kb)}
               />
             </div>
             {data && (

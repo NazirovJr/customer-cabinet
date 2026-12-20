@@ -9,6 +9,7 @@ import {
   DEMO_DATES,
   isScenarioId,
   Order,
+  ORDER_STATUS_LABELS,
   ScenarioId,
   SCENARIOS,
   totalsNote,
@@ -99,6 +100,16 @@ describe('SCENARIOS', () => {
     expect(isScenarioId('paid')).toBe(true);
     expect(isScenarioId('nope')).toBe(false);
     expect(isScenarioId(1)).toBe(false);
+  });
+});
+
+describe('SCENARIOS: подписи', () => {
+  it('у каждого есть описание, title совпадает с названием статуса', () => {
+    for (const s of SCENARIOS) {
+      expect(s.description.length).toBeGreaterThan(10);
+      const status = applyScenario(baseOrder, s.id).status;
+      expect(s.title.startsWith(ORDER_STATUS_LABELS[status].title)).toBe(true);
+    }
   });
 });
 

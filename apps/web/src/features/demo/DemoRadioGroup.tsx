@@ -7,7 +7,7 @@ type Props<T extends string> = {
   label: string;
   options: readonly Option<T>[];
   value: T;
-  onChange: (value: T) => void;
+  onChange: (value: T, viaKeyboard: boolean) => void;
   className?: string;
 };
 
@@ -17,7 +17,7 @@ export function DemoRadioGroup<T extends string>({ label, options, value, onChan
 
   const move = (to: number) => {
     const next = options[(to + options.length) % options.length]!;
-    onChange(next.value);
+    onChange(next.value, true);
     refs.current[options.indexOf(next)]?.focus();
   };
 
@@ -37,7 +37,7 @@ export function DemoRadioGroup<T extends string>({ label, options, value, onChan
   };
 
   return (
-    <div role="radiogroup" aria-label={label} className={cn('flex gap-1.5', className)}>
+    <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)}>
       {options.map((o, i) => {
         const checked = o.value === value;
         return (
@@ -50,10 +50,10 @@ export function DemoRadioGroup<T extends string>({ label, options, value, onChan
             role="radio"
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
-            onClick={() => onChange(o.value)}
+            onClick={() => onChange(o.value, false)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'min-h-11 shrink-0 rounded-control border px-3 py-1.5 text-caption font-medium whitespace-nowrap transition-colors',
+              'min-h-11 rounded-control border px-3 py-1.5 text-caption font-medium transition-colors',
               checked
                 ? 'border-demo-ink bg-demo-ink text-white'
                 : 'border-demo-line bg-white text-demo-ink hover:bg-demo-soft',

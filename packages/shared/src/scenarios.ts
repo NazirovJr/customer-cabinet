@@ -7,13 +7,13 @@ export type ScenarioId = z.infer<typeof ScenarioId>;
 
 export const DEFAULT_SCENARIO: ScenarioId = 'offer-partial';
 
-export const SCENARIOS: readonly { id: ScenarioId; title: string }[] = [
-  { id: 'received', title: 'Заявка принята' },
-  { id: 'matching', title: 'Идёт подбор' },
-  { id: 'clarification', title: 'Нужно уточнение' },
-  { id: 'offer-partial', title: 'Предложение готово (9 из 10)' },
-  { id: 'paid', title: 'Оплачено, готовим к отгрузке' },
-  { id: 'completed', title: 'Отгружено' },
+export const SCENARIOS: readonly { id: ScenarioId; title: string; description: string }[] = [
+  { id: 'received', title: 'Заявка принята', description: 'Заявка только создана, цен и счёта пока нет' },
+  { id: 'matching', title: 'Подбираем товары', description: 'Менеджер ищет предложения, цены ещё не готовы' },
+  { id: 'clarification', title: 'Нужно ваше уточнение', description: 'Подбор остановлен: у менеджера есть вопрос к покупателю' },
+  { id: 'offer-partial', title: 'Предложение готово (9 из 10)', description: '9 из 10 позиций подобраны, счёт выставлен, одна позиция в работе' },
+  { id: 'paid', title: 'Готовим к отгрузке (оплачено)', description: 'Счёт оплачен, товары комплектуются к отгрузке' },
+  { id: 'completed', title: 'Отгружена', description: 'Заявка отгружена, действий от покупателя не требуется' },
 ];
 
 export const isScenarioId = (v: unknown): v is ScenarioId => ScenarioId.safeParse(v).success;
