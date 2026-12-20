@@ -6,8 +6,11 @@ import { Skeleton } from '@/shared/ui/Skeleton';
 import { useOrder } from './api/useOrder';
 import { OrderNotFoundError } from './api/OrderRepository';
 import { NotFoundPage } from './NotFoundPage';
+import { InvoiceButton } from './ui/InvoiceButton';
+import { MobileInvoiceBar } from './ui/MobileInvoiceBar';
 import { NextActionCard } from './ui/NextActionCard';
 import { OrderHeader } from './ui/OrderHeader';
+import { PayerCard } from './ui/PayerCard';
 import { PaymentCard } from './ui/PaymentCard';
 import { StatusTimeline } from './ui/StatusTimeline';
 
@@ -59,7 +62,8 @@ export function OrderPage() {
     );
   }
 
-  const { order, origin } = data;
+  const { order, origin, invoiceUrl } = data;
+  const { invoice } = order;
   return (
     <div className="space-y-6">
       <title>{`Заявка № ${order.number} — Учебный поставщик`}</title>
@@ -73,14 +77,22 @@ export function OrderPage() {
       )}
       <OrderHeader order={order} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <NextActionCard order={order} className="lg:col-start-1" />
+        <NextActionCard
+          order={order}
+          className="lg:col-start-1"
+          action={invoice && <InvoiceButton invoice={invoice} url={invoiceUrl} variant="primary" />}
+        />
         <StatusTimeline order={order} className="lg:col-start-1" />
         <aside className="space-y-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:sticky lg:top-6 lg:self-start">
-          <PaymentCard order={order} />
-          {/* GEC-09: <PayerDetails /> */}
+          <PaymentCard
+            order={order}
+            action={invoice && <InvoiceButton invoice={invoice} url={invoiceUrl} />}
+          />
+          <PayerCard order={order} />
         </aside>
         {/* GEC-07: <OrderItems /> и <OrderTotals /> в колонку lg:col-start-1 */}
       </div>
+      <MobileInvoiceBar order={order} invoiceUrl={invoiceUrl} />
     </div>
   );
 }
