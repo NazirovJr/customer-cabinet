@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: gector
+      POSTGRES_PASSWORD: gector
+      POSTGRES_DB: gector
+    ports:
+      - '5432:5432'
+    volumes:
+      - gector-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gector -d gector']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  gector-pgdata:

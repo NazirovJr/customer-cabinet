@@ -8,6 +8,7 @@ export default tseslint.config(
     ignores: [
       '**/dist/**',
       '**/coverage/**',
+      'apps/api/src/generated/**',
       'materials/**',
       'docs/**',
       '.claude/**',

@@ -1,0 +1,98 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  received
+  matching
+  awaiting_clarification
+  offer_ready
+  fulfilment
+  completed
+  cancelled
+}
+
+enum PaymentStatus {
+  not_invoiced
+  awaiting_payment
+  paid
+}
+
+enum ItemStatus {
+  matched
+  pending
+  needs_clarification
+  unavailable
+}
+
+model Customer {
+  id      String  @id @default(cuid())
+  name    String
+  inn     String
+  kpp     String
+  address String
+  email   String
+  orders  Order[]
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  number          String        @unique
+  accessTokenHash String        @unique // sha256 токена из ссылки
+  status          OrderStatus
+  paymentStatus   PaymentStatus
+  currency        String        @default("RUB")
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  items           OrderItem[]
+  invoices        Invoice[]
+  events          OrderEvent[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model OrderItem {
+  id               String     @id @default(cuid())
+  orderId          String
+  order            Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position         Int
+  clientName       String
+  supplierName     String?
+  supplierSku      String?
+  quantity         Int
+  unit             String
+  unitPriceKopecks Int?
+  lineTotalKopecks Int?
+  shippingEta      String?
+  status           ItemStatus
+  note             String?
+
+  @@unique([orderId, position])
+}
+
+model Invoice {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  number       String   @unique
+  totalKopecks Int
+  storageKey   String // путь к файлу; в проде — ключ в S3
+  filename     String
+  issuedAt     DateTime
+}
+
+model OrderEvent {
+  id         String      @id @default(cuid())
+  orderId    String
+  order      Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status     OrderStatus
+  occurredAt DateTime
+
+  @@index([orderId, occurredAt])
+}
