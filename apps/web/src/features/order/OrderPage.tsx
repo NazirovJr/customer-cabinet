@@ -1,29 +1,42 @@
-import { ORDER_STATUS_LABELS } from '@gector/shared';
 import { useParams } from 'react-router-dom';
 import { Alert } from '@/shared/ui/Alert';
-import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { useOrder } from './api/useOrder';
 import { OrderNotFoundError } from './api/OrderRepository';
 import { NotFoundPage } from './NotFoundPage';
+import { NextActionCard } from './ui/NextActionCard';
+import { OrderHeader } from './ui/OrderHeader';
+import { PaymentCard } from './ui/PaymentCard';
+import { StatusTimeline } from './ui/StatusTimeline';
 
 function OrderSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Загрузка заявки">
       <h1 className="sr-only">Заявка</h1>
-      <Skeleton className="h-8 w-1/2" />
-      <Card className="space-y-3">
-        <Skeleton className="h-6 w-1/3" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-2/3" />
-      </Card>
-      <Card className="space-y-3">
-        <Skeleton className="h-5 w-1/4" />
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-16 w-full" />
-      </Card>
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-2/3 max-w-sm" />
+        <Skeleton className="h-5 w-full max-w-md" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="space-y-6">
+          <Card className="space-y-3">
+            <Skeleton className="h-6 w-1/3" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+          </Card>
+          <Card className="space-y-3">
+            <Skeleton className="h-5 w-1/4" />
+            <Skeleton className="h-16 w-full" />
+          </Card>
+        </div>
+        <Card className="space-y-3">
+          <Skeleton className="h-6 w-1/3" />
+          <Skeleton className="h-8 w-1/2" />
+          <Skeleton className="h-4 w-2/3" />
+        </Card>
+      </div>
     </div>
   );
 }
@@ -58,9 +71,15 @@ export function OrderPage() {
           </Button>
         </Alert>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-heading">Заявка № {order.number}</h1>
-        <Badge tone="accent">{ORDER_STATUS_LABELS[order.status].title}</Badge>
+      <OrderHeader order={order} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <NextActionCard order={order} className="lg:col-start-1" />
+        <StatusTimeline order={order} className="lg:col-start-1" />
+        <aside className="space-y-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:sticky lg:top-6 lg:self-start">
+          <PaymentCard order={order} />
+          {/* GEC-09: <PayerDetails /> */}
+        </aside>
+        {/* GEC-07: <OrderItems /> и <OrderTotals /> в колонку lg:col-start-1 */}
       </div>
     </div>
   );

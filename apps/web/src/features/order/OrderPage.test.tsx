@@ -1,5 +1,5 @@
 import { baseOrder } from '@gector/shared';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { StaticOrderRepository } from './api/StaticOrderRepository';
 import { renderApp } from '@/test/utils';
@@ -29,12 +29,14 @@ describe('OrderPage', () => {
 
   it('?scenario=received меняет статус', async () => {
     renderApp('/o/demo-853933?scenario=received');
-    expect(await screen.findByText('Заявка принята')).toBeInTheDocument();
+    const h1 = await screen.findByRole('heading', { level: 1, name: 'Заявка № 853933' });
+    expect(within(h1.parentElement as HTMLElement).getByText('Заявка принята')).toBeInTheDocument();
   });
 
   it('неизвестный сценарий даёт сценарий по умолчанию', async () => {
     renderApp('/o/demo-853933?scenario=bogus');
-    expect(await screen.findByText('Предложение готово')).toBeInTheDocument();
+    const h1 = await screen.findByRole('heading', { level: 1, name: 'Заявка № 853933' });
+    expect(within(h1.parentElement as HTMLElement).getByText('Предложение готово')).toBeInTheDocument();
   });
 
   it('неизвестный токен показывает «Заявка не найдена»', async () => {
