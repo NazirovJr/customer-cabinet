@@ -26,7 +26,7 @@ prisma/
   migrations/
   seed.ts
 assets/
-  invoice-demo.pdf
+  invoices/invoice-demo.pdf   # ключ Invoice.storageKey = имя файла
 ```
 
 ## Схема данных
@@ -130,7 +130,7 @@ Enum-ы `OrderStatus`, `PaymentStatus`, `ItemStatus` совпадают с ко�
 
 ## Счёт
 
-Файл лежит в `assets/`, путь — в `Invoice.storageKey`. `InvoiceStorage` — интерфейс с одной реализацией `LocalInvoiceStorage`; в проде заменяется на S3-совместимое хранилище.
+Файл лежит в `apps/api/assets/invoices/`, в `Invoice.storageKey` — только имя файла (не путь; защита от path traversal). Ассеты копируются в `dist/assets` через `nest-cli.json`; каталог можно переопределить переменной `INVOICE_ASSETS_DIR`. На Vercel файл не попадает в бандл автоматически — нужен `includeFiles` (см. GEC-14). `InvoiceStorage` — интерфейс с одной реализацией `LocalInvoiceStorage`; в проде заменяется на S3-совместимое хранилище.
 
 ## Тесты
 
