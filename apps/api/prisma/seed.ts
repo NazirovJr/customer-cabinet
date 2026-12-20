@@ -1,11 +1,8 @@
 import 'dotenv/config';
 import { BASE_TOTAL_KOPECKS, assertOrderInvariants, baseOrder } from '@gector/shared';
-import { hashToken } from '../src/common/hash-token';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { createAdapter } from '../src/prisma/create-adapter';
-
-const DEMO_TOKEN = 'demo-853933';
-const INVOICE_STORAGE_KEY = 'invoice-demo.pdf';
+import { DEMO_TOKEN, buildSeedData } from './seed-data';
 
 async function main(): Promise<void> {
   const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
@@ -13,7 +10,7 @@ async function main(): Promise<void> {
 
   assertOrderInvariants(baseOrder, { expectedTotalKopecks: BASE_TOTAL_KOPECKS });
 
-  const { payer, invoice } = baseOrder;
+  const data = buildSeedData();
   const prisma = new PrismaClient({ adapter: createAdapter(url) });
   try {
     await prisma.$transaction(
@@ -27,45 +24,13 @@ async function main(): Promise<void> {
           });
         }
 
-        const offerEvent = baseOrder.events.find((e) => e.status === 'offer_ready');
         await tx.order.create({
           data: {
-            number: baseOrder.number,
-            accessTokenHash: hashToken(DEMO_TOKEN),
-            status: baseOrder.status,
-            paymentStatus: baseOrder.paymentStatus,
-            currency: baseOrder.currency,
-            createdAt: new Date(baseOrder.createdAt),
-            updatedAt: new Date(baseOrder.updatedAt),
-            customer: {
-              create: {
-                name: payer.name,
-                inn: payer.inn,
-                kpp: payer.kpp,
-                address: payer.address,
-                email: payer.email,
-              },
-            },
-            items: {
-              create: baseOrder.items.map(({ id, ...item }) => ({ position: id, ...item })),
-            },
-            invoices: invoice
-              ? {
-                  create: {
-                    number: invoice.number,
-                    totalKopecks: invoice.totalKopecks,
-                    storageKey: INVOICE_STORAGE_KEY,
-                    filename: invoice.filename,
-                    issuedAt: new Date(offerEvent?.at ?? baseOrder.updatedAt),
-                  },
-                }
-              : undefined,
-            events: {
-              create: baseOrder.events.map((e) => ({
-                status: e.status,
-                occurredAt: new Date(e.at),
-              })),
-            },
+            ...data.order,
+            customer: { create: data.customer },
+            items: { create: data.items },
+            invoices: data.invoice ? { create: data.invoice } : undefined,
+            events: { create: data.events },
           },
         });
       },
