@@ -1,8 +1,10 @@
 import { Outlet } from 'react-router-dom';
+import { DemoPanel, isDemoPanelEnabled } from '@/features/demo/DemoPanel';
 
 export function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
+      {isDemoPanelEnabled() && <DemoPanel />}
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-5xl items-baseline justify-between gap-4 px-4 py-4 sm:px-6">
           <span className="text-title font-semibold">Учебный поставщик</span>
