@@ -6,7 +6,7 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
     <div
       aria-hidden="true"
       {...props}
-      className={cn('animate-pulse rounded-control bg-neutral-line/70', className)}
+      className={cn('animate-pulse rounded-control bg-muted-line/70', className)}
     />
   );
 }

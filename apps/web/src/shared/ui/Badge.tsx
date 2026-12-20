@@ -8,7 +8,7 @@ const tones: Record<Tone, string> = {
   success: 'bg-success-soft text-success-ink border-success-line',
   accent: 'bg-accent-soft text-accent-ink border-accent-line',
   attention: 'bg-attention-soft text-attention-ink border-attention-line',
-  neutral: 'bg-neutral-soft text-neutral-ink border-neutral-line',
+  neutral: 'bg-muted-soft text-muted-ink border-muted-line',
 };
 
 type BadgeProps = {

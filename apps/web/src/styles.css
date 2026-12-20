@@ -1,9 +1,6 @@
-@import '@fontsource/golos-text/cyrillic-400.css';
-@import '@fontsource/golos-text/cyrillic-500.css';
-@import '@fontsource/golos-text/cyrillic-600.css';
-@import '@fontsource/golos-text/latin-400.css';
-@import '@fontsource/golos-text/latin-500.css';
-@import '@fontsource/golos-text/latin-600.css';
+@import '@fontsource/golos-text/400.css';
+@import '@fontsource/golos-text/500.css';
+@import '@fontsource/golos-text/600.css';
 @import 'tailwindcss';
 
 @theme {
@@ -19,6 +16,7 @@
   --color-accent-hover: #264bb4;
   --color-accent-soft: #e8eefc;
   --color-accent-ink: #1d3f9e;
+  --color-on-accent: #ffffff;
 
   --color-success-soft: #e3f4e9;
   --color-success-ink: #17623a;
@@ -26,9 +24,9 @@
   --color-attention-soft: #fff1d6;
   --color-attention-ink: #7a4a00;
   --color-attention-line: #f1cf8b;
-  --color-neutral-soft: #eceff3;
-  --color-neutral-ink: #404a59;
-  --color-neutral-line: #d3d9e2;
+  --color-muted-soft: #eceff3;
+  --color-muted-ink: #404a59;
+  --color-muted-line: #d3d9e2;
   --color-accent-line: #b7c8f4;
 
   --radius-control: 0.5rem;

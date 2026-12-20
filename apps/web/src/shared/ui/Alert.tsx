@@ -7,7 +7,7 @@ const tones: Record<Tone, { box: string; icon: LucideIcon }> = {
   success: { box: 'bg-success-soft text-success-ink border-success-line', icon: CheckCircle2 },
   accent: { box: 'bg-accent-soft text-accent-ink border-accent-line', icon: Info },
   attention: { box: 'bg-attention-soft text-attention-ink border-attention-line', icon: AlertTriangle },
-  neutral: { box: 'bg-neutral-soft text-neutral-ink border-neutral-line', icon: Info },
+  neutral: { box: 'bg-muted-soft text-muted-ink border-muted-line', icon: Info },
 };
 
 type AlertProps = {
