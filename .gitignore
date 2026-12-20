@@ -10,3 +10,8 @@ test-results/
 *.tsbuildinfo
 coverage/
 apps/api/src/generated/
+
+# локальные файлы ИИ-инструментов
+.agents/
+.windsurf/
+skills-lock.json
