@@ -26,6 +26,11 @@ describe('GET /api/v1/orders/:token (DEMO_MODE=true)', () => {
     expect(res.body).toMatchObject({ statusCode: 400, code: 'UNKNOWN_SCENARIO' });
   });
 
+  it('повторяющийся параметр scenario: 400 UNKNOWN_SCENARIO', async () => {
+    const res = await request(app.getHttpServer()).get(`${url}?scenario=a&scenario=b`).expect(400);
+    expect(res.body).toMatchObject({ code: 'UNKNOWN_SCENARIO' });
+  });
+
   it('неверный токен со сценарием: 404', async () => {
     await request(app.getHttpServer()).get('/api/v1/orders/wrong?scenario=paid').expect(404);
   });

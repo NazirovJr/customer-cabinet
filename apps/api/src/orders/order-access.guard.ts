@@ -3,6 +3,8 @@ import { hashToken } from '../common/hash-token';
 import { PrismaService } from '../prisma/prisma.service';
 import { ORDER_INCLUDE, type OrderRequest } from './order-record';
 
+const MAX_TOKEN_LENGTH = 128;
+
 @Injectable()
 export class OrderAccessGuard implements CanActivate {
   constructor(private readonly prisma: PrismaService) {}
@@ -11,7 +13,7 @@ export class OrderAccessGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<OrderRequest>();
     const token: unknown = req.params.token;
     const order =
-      typeof token === 'string' && token
+      typeof token === 'string' && token && token.length <= MAX_TOKEN_LENGTH
         ? await this.prisma.order.findUnique({
             where: { accessTokenHash: hashToken(token) },
             include: ORDER_INCLUDE,
