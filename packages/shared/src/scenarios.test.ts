@@ -109,7 +109,9 @@ describe('totalsNote', () => {
     );
   });
   it('без счёта — предварительная сумма, при финальном итоге null', () => {
-    expect(totalsNote(applyScenario(baseOrder, 'matching'))).toBe('Сумма предварительная: подбор ещё идёт');
+    expect(totalsNote(applyScenario(baseOrder, 'received'))).toBe('Цены появятся после подбора.');
+    expect(totalsNote(applyScenario(baseOrder, 'matching'))).toBe('Сумма предварительная: подбор ещё идёт.');
+    expect(totalsNote(applyScenario(baseOrder, 'clarification'))).toBe('Сумма предварительная: подбор продолжится после вашего ответа.');
     expect(totalsNote(applyScenario(baseOrder, 'paid'))).toBeNull();
   });
 });

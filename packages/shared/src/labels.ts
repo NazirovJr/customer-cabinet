@@ -10,8 +10,8 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, StatusLabel> = {
   matching: { title: 'Подбираем товары', description: 'Ищем предложения поставщиков по вашим позициям' },
   awaiting_clarification: { title: 'Нужно ваше уточнение', description: 'Подбор остановлен: у менеджера есть вопрос к вам' },
   offer_ready: { title: 'Предложение готово', description: 'Есть цены и счёт на подобранные позиции' },
-  fulfilment: { title: 'Готовим к отгрузке', description: 'Оплата получена, комплектуем заказ' },
-  completed: { title: 'Отгружена', description: 'Товар отгружен' },
+  fulfilment: { title: 'Готовим к отгрузке', description: 'Оплата получена, комплектуем товары к отгрузке' },
+  completed: { title: 'Отгружена', description: 'Заявка отгружена' },
   cancelled: { title: 'Отменена', description: 'Заявка закрыта без отгрузки' },
 };
 

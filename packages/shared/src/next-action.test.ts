@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyScenario, baseOrder, deriveNextAction, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, ITEM_STATUS_LABELS, ScenarioId, type Order } from './index';
+import { unresolvedPhrase, applyScenario, baseOrder, deriveNextAction, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, ITEM_STATUS_LABELS, ScenarioId, type Order } from './index';
 
 const norm = (s: string) => s.replace(/[\u00A0\u202F]/g, ' ');
 const kind = (id: ScenarioId) => deriveNextAction(applyScenario(baseOrder, id)).kind;
@@ -25,7 +25,7 @@ describe('deriveNextAction', () => {
     }
     const a = deriveNextAction(cancelled);
     expect(a.kind).toBe('none');
-    expect(a.description).toContain('отменена');
+    expect(a.nextStep).toContain('Если заявку закрыли по ошибке');
   });
 
   it('pay_invoice: номер, сумма и упоминание подбираемой позиции', () => {
@@ -42,6 +42,32 @@ describe('deriveNextAction', () => {
 
   it('answer_manager содержит вопрос менеджера', () => {
     expect(deriveNextAction(applyScenario(baseOrder, 'clarification')).description).toContain('тройник 87°');
+  });
+});
+
+describe('unresolvedPhrase', () => {
+  it.each([
+    [1, 'Одна позиция ещё подбирается'],
+    [2, '2 позиции ещё подбираются'],
+    [5, '5 позиций ещё подбираются'],
+    [21, '21 позиция ещё подбирается'],
+  ])('%i', (n, text) => expect(unresolvedPhrase(n)).toBe(text));
+});
+
+describe('offer_ready без действия и тексты none', () => {
+  it('нет счёта или уже оплачено', () => {
+    const o = applyScenario(baseOrder, 'offer-partial');
+    for (const x of [{ ...o, invoice: null }, { ...o, paymentStatus: 'paid' as const }]) {
+      const a = deriveNextAction(x);
+      expect(a).toMatchObject({ kind: 'none', description: 'Предложение готово. Счёт появится в заявке.', nextStep: 'Мы сообщим о следующем шаге.' });
+    }
+  });
+  it('тексты по статусам и частичному предложению', () => {
+    expect(deriveNextAction(applyScenario(baseOrder, 'paid')).description).toBe('Оплата получена, комплектуем товары к отгрузке.');
+    expect(deriveNextAction(applyScenario(baseOrder, 'completed')).description).toBe('Заявка отгружена.');
+    expect(deriveNextAction(baseOrder).nextStep).toBe('После оплаты начнём готовить товары к отгрузке, а по оставшейся позиции сообщим отдельно.');
+    const final = { ...baseOrder, items: baseOrder.items.map((i) => (i.status === 'pending' ? { ...i, status: 'unavailable' as const } : i)) };
+    expect(deriveNextAction(final).nextStep).toBe('После оплаты начнём готовить товары к отгрузке.');
   });
 });
 

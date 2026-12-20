@@ -27,7 +27,7 @@ const stepIndex = (status: OrderStatus): number => {
 
 export function buildTimeline(order: Order): TimelineStep[] {
   const { status, events } = order;
-  const firstAt = (s: OrderStatus) => events.find((e) => e.status === s)?.at ?? null;
+  const lastAt = (s: OrderStatus) => [...events].reverse().find((e) => e.status === s)?.at ?? null;
 
   let cancelledAt = -1;
   if (status === 'cancelled') {
@@ -44,9 +44,9 @@ export function buildTimeline(order: Order): TimelineStep[] {
     else state = status === 'awaiting_clarification' ? 'attention' : 'current';
 
     let at: string | null = null;
-    if (state === 'cancelled') at = firstAt('cancelled');
-    else if (state === 'attention') at = firstAt('awaiting_clarification');
-    else if (state !== 'upcoming') at = firstAt(key);
+    if (state === 'cancelled') at = lastAt('cancelled');
+    else if (state === 'attention') at = lastAt('awaiting_clarification');
+    else if (state !== 'upcoming') at = lastAt(key);
     return { key, title: TITLES[key], state, at };
   });
 }

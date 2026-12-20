@@ -41,6 +41,15 @@ describe('buildTimeline', () => {
     expect(t[2]!.at).toBe('2026-12-10T09:00:00.000Z');
   });
 
+  it('дата шага — последнее событие статуса (повторный цикл)', () => {
+    const c = applyScenario(baseOrder, 'clarification');
+    const later = '2026-12-08T15:00:00.000Z';
+    const o: Order = { ...c, events: [...c.events, { status: 'matching', at: '2026-12-08T12:00:00.000Z', note: null }, { status: 'awaiting_clarification', at: later, note: null }] };
+    expect(buildTimeline(o)[1]!.at).toBe(later);
+    const m: Order = { ...o, status: 'matching', events: o.events.slice(0, -1) };
+    expect(buildTimeline(m)[1]!.at).toBe('2026-12-08T12:00:00.000Z');
+  });
+
   it('cancelled из уточнения отменяет шаг подбора', () => {
     const c = applyScenario(baseOrder, 'clarification');
     const o: Order = { ...c, status: 'cancelled', events: [...c.events, { status: 'cancelled', at: '2026-12-08T12:00:00.000Z', note: null }] };
