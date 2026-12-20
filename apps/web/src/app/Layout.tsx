@@ -1,0 +1,22 @@
+import { Outlet } from 'react-router-dom';
+
+export function Layout() {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-5xl items-baseline justify-between gap-4 px-4 py-4 sm:px-6">
+          <span className="text-title font-semibold">Учебный поставщик</span>
+          <span className="text-caption text-ink-muted">Кабинет покупателя</span>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+        <Outlet />
+      </main>
+      <footer className="border-t border-line bg-surface">
+        <p className="mx-auto max-w-5xl px-4 py-4 text-caption text-ink-muted sm:px-6">
+          Учебные данные. Не для реальных платежей
+        </p>
+      </footer>
+    </div>
+  );
+}
